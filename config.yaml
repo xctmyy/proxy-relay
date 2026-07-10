@@ -1,0 +1,68 @@
+# Proxy Relay 配置文件
+# 支持将 有/无密码 的 HTTP/SOCKS5 代理 中转为 无密码 的 HTTP/SOCKS5 代理
+
+relays:
+  # 示例1: 本地HTTP代理 -> 上游HTTP代理(有密码)
+  - name: "HTTP中继(上游有密码)"
+    listen_host: "0.0.0.0"
+    listen_port: 8080
+    listen_protocol: "http"          # 本地监听协议: http / socks5
+    upstream:
+      type: "http"                   # 上游代理类型: http / socks5 / direct
+      host: "upstream-http.example.com"
+      port: 3128
+      username: "user123"            # 可选，留空或删掉表示无密码
+      password: "pass456"
+
+  # 示例2: 本地HTTP代理 -> 上游SOCKS5代理(有密码)
+  - name: "HTTP中继到SOCKS5"
+    listen_host: "0.0.0.0"
+    listen_port: 8081
+    listen_protocol: "http"
+    upstream:
+      type: "socks5"
+      host: "upstream-socks.example.com"
+      port: 1080
+      username: "socks_user"
+      password: "socks_pass"
+
+  # 示例3: 本地SOCKS5代理 -> 上游HTTP代理(无密码)
+  - name: "SOCKS5中继到HTTP"
+    listen_host: "0.0.0.0"
+    listen_port: 1080
+    listen_protocol: "socks5"
+    upstream:
+      type: "http"
+      host: "upstream-http.example.com"
+      port: 3128
+
+  # 示例4: 本地SOCKS5代理 -> 上游SOCKS5代理(有密码)
+  - name: "SOCKS5中继到SOCKS5"
+    listen_host: "0.0.0.0"
+    listen_port: 1081
+    listen_protocol: "socks5"
+    upstream:
+      type: "socks5"
+      host: "upstream-socks.example.com"
+      port: 1080
+      username: "admin"
+      password: "secret"
+
+  # 示例5: 本地HTTP代理 -> 直连(不使用上游代理，仅做转发)
+  - name: "HTTP中继(直连)"
+    listen_host: "0.0.0.0"
+    listen_port: 8082
+    listen_protocol: "http"
+    upstream:
+      type: "direct"
+
+# 日志设置
+logging:
+  level: "INFO"                      # DEBUG / INFO / WARNING / ERROR
+  file: "proxy_relay.log"            # 日志文件路径，留空则只输出到控制台
+
+# 转发设置
+settings:
+  buffer_size: 65536                 # 缓冲区大小 (bytes)
+  connect_timeout: 30                # 连接超时 (秒)
+  max_clients: 500                   # 最大并发连接数
